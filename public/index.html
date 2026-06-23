@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Treinamentos — HSE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="index.js" defer></script>
+</head>
+
+<body>
+
+  <header>
+    <div class="header-icon">🛡</div>
+    <h1>Controle de Treinamentos</h1>
+  </header>
+
+  <main>
+    <!-- CONTADORES -->
+    <div class="contadores">
+      <div class="contador-card total">
+        <span class="label">Total</span>
+        <span class="numero" id="cnt-total">0</span>
+      </div>
+      <div class="contador-card ausente">
+        <span class="label">Ausente</span>
+        <span class="numero" id="cnt-ausente">0</span>
+      </div>
+      <div class="contador-card pendente">
+        <span class="label">Pendente</span>
+        <span class="numero" id="cnt-pendente">0</span>
+      </div>
+      <div class="contador-card andamento">
+        <span class="label">Em andamento</span>
+        <span class="numero" id="cnt-andamento">0</span>
+      </div>
+      <div class="contador-card concluido">
+        <span class="label">Concluído</span>
+        <span class="numero" id="cnt-concluido">0</span>
+      </div>
+    </div>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <select id="filtro-status" onchange="alterarFiltro()">
+          <option value="">Todos os status</option>
+          <option value="Ausente">Ausente</option>
+          <option value="Pendente">Pendente</option>
+          <option value="Em andamento">Em andamento</option>
+          <option value="Concluido">Concluído</option>
+        </select>
+        <button class="btn btn-ghost" id="limpar-ordenacao" type="button" onclick="limparOrdenacao()">Limpar ordenação</button>
+      </div>
+      <button class="btn btn-primary" onclick="abrirModalNovo()">
+        + Novo treinamento
+      </button>
+    </div>
+
+    <!-- TABELA -->
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th><button class="sort-btn" type="button" data-sort="candidato" onclick="ordenarTabela('candidato')">Candidato <span></span></button></th>
+            <th><button class="sort-btn" type="button" data-sort="treinamento" onclick="ordenarTabela('treinamento')">Treinamento <span></span></button></th>
+            <th><button class="sort-btn" type="button" data-sort="status" onclick="ordenarTabela('status')">Status <span></span></button></th>
+            <th><button class="sort-btn" type="button" data-sort="data" onclick="ordenarTabela('data')">Data prevista <span></span></button></th>
+            <th><button class="sort-btn" type="button" data-sort="criado" onclick="ordenarTabela('criado')">Criado em <span></span></button></th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-body">
+          <tr>
+            <td colspan="6">
+              <div class="empty">
+                <p>Carregando...</p>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination" id="pagination">
+      <div class="pagination-info" id="pagination-info"></div>
+      <div class="pagination-actions">
+        <button class="btn btn-ghost" id="pagina-anterior" type="button" onclick="mudarPagina(-1)">Anterior</button>
+        <span id="pagination-pages"></span>
+        <button class="btn btn-ghost" id="pagina-proxima" type="button" onclick="mudarPagina(1)">Proxima</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL NOVO -->
+  <div class="overlay" id="modal-novo">
+    <div class="modal">
+      <h2>Novo Treinamento</h2>
+
+      <div class="field" id="field-candidato">
+        <label>Nome do candidato</label>
+        <input type="text" id="inp-candidato" placeholder="Ex.: João Silva" />
+        <span class="error-msg">Campo obrigatório</span>
+      </div>
+
+      <div class="field" id="field-treinamento">
+        <label>Nome do treinamento</label>
+        <input type="text" id="inp-treinamento" placeholder="Ex.: NR-35 Trabalho em Altura" />
+        <span class="error-msg">Campo obrigatório</span>
+      </div>
+
+      <div class="field" id="field-data">
+        <label>Data prevista</label>
+        <input type="date" id="inp-data" />
+        <span class="error-msg">Campo obrigatório</span>
+      </div>
+
+      <div class="field">
+        <label>Status inicial</label>
+        <select id="inp-status">
+          <option value="Pendente">Pendente</option>
+          <option value="Em andamento">Em andamento</option>
+          <option value="Ausente">Ausente</option>
+          <option value="Concluído">Concluído</option>
+        </select>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="fecharModal('modal-novo')">Cancelar</button>
+        <button class="btn btn-primary" onclick="salvar()">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL STATUS -->
+  <div class="overlay" id="modal-status">
+    <div class="modal">
+      <h2>Alterar status</h2>
+      <p style="font-size:0.875rem;color:var(--text-muted);margin-bottom:1rem;" id="modal-status-nome"></p>
+
+      <div class="status-options">
+        <div class="status-option ausente" onclick="selecionarStatus('Ausente')">Ausente</div>
+        <div class="status-option pendente" onclick="selecionarStatus('Pendente')">Pendente</div>
+        <div class="status-option andamento" onclick="selecionarStatus('Em andamento')">Em andamento</div>
+        <div class="status-option concluido" onclick="selecionarStatus('Concluído')">Concluído</div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="fecharModal('modal-status')">Cancelar</button>
+        <button class="btn btn-primary" onclick="confirmarStatus()">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+
+  </script>
+</body>
+
+</html>
