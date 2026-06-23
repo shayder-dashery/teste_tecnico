@@ -131,7 +131,7 @@ function renderTabela(rows) {
         <td>${formatarDataHora(t.criado_em)}</td>
         <td>
           <div class="actions">
-            ${t.status !== 'Concluido'
+            ${t.status !== 'Concluído'
             ? `<button class="btn btn-sm btn-concluir" onclick="concluirDireto(${t.id})">✓ Concluir</button>`
             : ''}
             <button class="btn btn-sm btn-status" onclick="abrirModalStatus(${t.id}, '${esc(t.nome_candidato)}', '${esc(t.nome_treinamento)}', '${t.status}')">Status</button>
@@ -268,7 +268,7 @@ async function concluirDireto(id) {
     await fetch(`${API}/${id}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: 'Concluido' }),
+        body: JSON.stringify({ status: 'Concluído' }),
     });
     toast('Treinamento concluído!');
     carregar();
